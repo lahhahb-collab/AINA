@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AINA - AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0b0c1b, #16193b);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+
+        .logo-text {
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* Area Chat / Respons */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .ai-response {
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 90%;
+            color: #e2e8f0;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* Sugesti / Tombol Pintas */
+        .suggestions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .suggest-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 12px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .suggest-btn:hover {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: #7c3aed;
+            color: #fff;
+        }
+
+        /* Input Area */
+        .input-container {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }
+
+        .send-btn {
+            background: #7c3aed;
+            border: none;
+            color: white;
+            padding: 0 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .send-btn:hover {
+            background: #6d28d9;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-container">
+            <span class="logo-text">Λ</span>
+        </div>
+        <div class="title">AINA</div>
+        <div class="subtitle" id="status">Tanya aku tentang apa saja</div>
+    </div>
+
+    <div class="chat-container">
+        <div class="ai-response" id="output">Halo! Aku AINA. Ada yang bisa aku bantu hari ini?</div>
+    </div>
+
+    <div class="suggestions" id="suggestion-box">
+        <div class="suggest-btn" onclick="askAina('Apa itu AI?')">Apa itu AI?</div>
+        <div class="suggest-btn" onclick="askAina('Bantu coding Python')">Bantu coding Python</div>
+        <div class="suggest-btn" onclick="askAina('Tulis email')">Tulis email</div>
+        <div class="suggest-btn" onclick="askAina('Machine learning')">Machine learning</div>
+    </div>
+
+    <div class="input-container">
+        <input type="text" id="userInput" placeholder="Ketik pesan di sini..." onkeypress="handleKeyPress(event)">
+        <button class="send-btn" onclick="processInput()">Kirim</button>
+    </div>
+
+    <script>
+        // Logika "Otak" AINA (Database Jawaban Sederhana)
+        // Anda bisa menambah atau mengganti teks di bawah ini sesuai kebutuhan
+        const brain = {
+            "apa itu ai?": "Kecerdasan Buatan atau AI adalah teknologi yang memungkinkan komputer untuk berpikir, belajar, dan meniru kecerdasan manusia.",
+            "bantu coding python": "Tentu! Untuk mencetak teks di Python, kamu bisa gunakan perintah: print('Halo Dunia'). Apa yang ingin kamu buat?",
+            "tulis email": "Ini draf email formal singkat:\nSubjek: Permohonan Izin.\nHalo Pak/Bu, Saya ingin memohon izin tidak masuk kerja hari ini karena urusan keluarga. Terima kasih.",
+            "machine learning": "Machine Learning adalah cabang AI di mana komputer belajar dari data masa lalu untuk membuat keputusan tanpa diprogram secara manual.",
+            "halo": "Halo juga! Saya AINA, asisten virtual pintar Anda. Ada yang bisa saya bantu?",
+            "siapa kamu": "Saya adalah AINA, asisten kecerdasan buatan modern yang siap membantu kebutuhan digital Anda.",
+            "terima kasih": "Sama-sama! Senang bisa membantu Anda."
+        };
+
+        const outputDiv = document.getElementById('output');
+        const userInput = document.getElementById('userInput');
+        const statusText = document.getElementById('status');
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                processInput();
+            }
+        }
+
+        function askAina(question) {
+            userInput.value = question;
+            processInput();
+        }
+
+        function processInput() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            // Sembunyikan sugesti setelah user mulai bertanya agar rapi
+            document.getElementById('suggestion-box').style.display = 'none';
+            
+            outputDiv.innerText = "Memikirkan jawaban...";
+            statusText.innerText = "AINA sedang berpikir...";
+
+            setTimeout(() => {
+                const lowerText = text.toLowerCase();
+                let answer = "Maaf, otak saya belum mempelajari hal itu. Saya akan terus berkembang!";
+
+                // Mencari kecocokan kata kunci di dalam "otak"
+                for (let key in brain) {
+                    if (lowerText.includes(key)) {
+                        answer = brain[key];
+                        break;
+                    }
+                }
+
+                outputDiv.innerText = answer;
+                statusText.innerText = "AINA selesai menjawab";
+                
+                // Fitur Bicara (Text-to-Speech)
+                speak(answer);
+                
+                userInput.value = "";
+            }, 600); // Simulasi delay berpikir selama 0.6 detik
+        }
+
+        // Fungsi Suara (Bisa Bicara)
+        function speak(text) {
+            // Cek apakah browser/sistem mendukung SpeechSynthesis
+            if ('speechSynthesis' in window) {
+                // Batalkan suara sebelumnya jika ada yang sedang berjalan
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID'; // Menggunakan suara bahasa Indonesia
+                utterance.pitch = 1.0;
+                utterance.rate = 1.0;
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+</html>
